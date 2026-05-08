@@ -8,20 +8,22 @@
  * Run: npx tsx scripts/analyze.ts <csv파일경로> [분석의도]
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { parseKakaoCSV } from '../lib/parser/kakao-csv';
 import { computeAllStats, summarizeForLLM } from '../lib/stats/index';
 import { buildSystemPrompt, buildUserPrompt } from '../lib/ai/prompts';
+import { statsToMarkdown } from '../lib/export/markdown';
 
-function runClaude(prompt: string): Promise<void> {
+function runClaude(prompt: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const proc = spawn('claude', ['-p', '--output-format', 'stream-json', '--verbose', prompt], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
 
     let lineBuffer = '';
+    let aiReport = '';
 
     proc.stdout.on('data', (chunk: Buffer) => {
       lineBuffer += chunk.toString();
@@ -40,11 +42,12 @@ function runClaude(prompt: string): Promise<void> {
             for (const block of event.message?.content ?? []) {
               if (block.type === 'text' && block.text) {
                 process.stdout.write(block.text);
+                aiReport += block.text;
               }
             }
           }
         } catch {
-          // non-JSON lines (e.g., system messages) — skip silently
+          // non-JSON lines — skip silently
         }
       }
     });
@@ -55,7 +58,7 @@ function runClaude(prompt: string): Promise<void> {
 
     proc.on('close', (code) => {
       if (code === 0) {
-        resolve();
+        resolve(aiReport);
       } else {
         reject(new Error(`claude exited with code ${code}`));
       }
@@ -65,7 +68,7 @@ function runClaude(prompt: string): Promise<void> {
       if (err.code === 'ENOENT') {
         reject(
           new Error(
-            'CLAUDE_NOT_FOUND: claude 명령어를 찾을 수 없습니다.\n' +
+            'claude 명령어를 찾을 수 없습니다.\n' +
               '설치: npm install -g @anthropic-ai/claude-code\n' +
               '로그인: claude',
           ),
@@ -130,14 +133,22 @@ async function main() {
 
   console.log('── AI 인사이트 리포트 ──────────────────────────\n');
 
+  let aiReport = '';
   try {
-    await runClaude(fullPrompt);
+    aiReport = await runClaude(fullPrompt);
     console.log('\n\n────────────────────────────────────────────────');
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error('\n' + msg);
     process.exit(1);
   }
+
+  // 5. MD 파일 저장
+  const md = statsToMarkdown(stats, aiReport || undefined);
+  const outName = `kakao-analysis-${new Date().toISOString().slice(0, 10)}.md`;
+  const outPath = resolve(process.cwd(), outName);
+  writeFileSync(outPath, md, 'utf-8');
+  console.log(`\n저장됨: ${outPath}`);
 }
 
 main();
