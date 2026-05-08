@@ -30,10 +30,9 @@ describe('tokenize', () => {
 
   it('handles emoji and English mix', () => {
     const tokens = tokenize('회의는 zoom 으로 진행 🎉🚀');
-    // 이모지는 제거되고, 'zoom'은 유지, '회의는' → '회의'
+    // 한글 단어는 남고, 영어(zoom)와 이모지는 필터링됨
     expect(tokens).toContain('회의');
-    expect(tokens).toContain('zoom');
-    // 이모지는 토큰에 안 들어감
+    expect(tokens).not.toContain('zoom'); // 영어 단어는 제외
     for (const t of tokens) {
       expect(t).not.toMatch(/🎉|🚀/);
     }

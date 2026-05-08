@@ -80,6 +80,52 @@ AI 모드는 Anthropic의 Claude를 사용해요. 키는 본인 계정에서 직
 
 AI 모드에서 LLM에 어떤 프롬프트와 가드를 보내는지 전부 공개해요. `_workspace/ai-prompts.md`에 system prompt 전문, 환각 방지 규칙, 사용자 입력 정규화 정책이 기록돼 있습니다.
 
+## CLI 분석 (API 키 불필요)
+
+Claude Max / Claude Pro 구독자라면 `claude` CLI를 통해 API 키 없이 로컬에서 AI 분석을 실행할 수 있어요.
+
+**전제조건:** Claude Code가 설치·로그인되어 있어야 합니다.
+
+```bash
+# Claude Code 설치 (Claude Max / Pro 계정 필요)
+npm install -g @anthropic-ai/claude-code
+
+# 처음 실행 시 로그인 (claude.ai 계정 사용)
+claude
+```
+
+**사용법:**
+
+```bash
+git clone https://github.com/{YOUR_GITHUB_USERNAME}/kakao-chat-researcher.git
+cd kakao-chat-researcher
+npm install
+
+# 통계 + AI 인사이트 분석
+npm run analyze -- ~/Downloads/KakaoTalk_chat.csv
+
+# 분석 의도 지정
+npm run analyze -- ~/Downloads/KakaoTalk_chat.csv "친구별 대화 패턴이 궁금해"
+npm run analyze -- chat.csv "누가 제일 많이 말해?"
+```
+
+출력 예시:
+```
+── 채팅 통계 요약 ────────────────────────────────
+- 총 메시지: 1,234개 (사용자 4명)
+- 기간: 2023-01-01 ~ 2024-12-31 (365일)
+...
+────────────────────────────────────────────────
+
+── AI 인사이트 리포트 ──────────────────────────
+
+## 한 줄 요약
+홍길동님이 전체 대화의 42%를 이끌며 가장 활발한 참여자입니다.
+...
+```
+
+> **데이터 프라이버시:** CLI도 웹앱과 동일한 원칙을 따릅니다. CSV 원문은 LLM에 전달되지 않고, 통계 요약(8줄 정도)만 전달됩니다.
+
 ## 개발자용
 
 ### 기술 스택

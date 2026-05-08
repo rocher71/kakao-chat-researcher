@@ -184,6 +184,13 @@ const SORTED_PARTICLES = [...PARTICLES].sort((a, b) => b.length - a.length);
  *
  * \p{L}\p{N}만 허용하여 이모지/특수문자 제거.
  */
+const KOREAN_CHAR = /[가-힣]/;
+
+/** 한글을 포함하지 않는 단어는 제외 (영어 단어, 숫자만인 토큰 등 필터) */
+function hasKorean(word: string): boolean {
+  return KOREAN_CHAR.test(word);
+}
+
 export function tokenize(text: string): string[] {
   if (!text) return [];
   return text
@@ -192,7 +199,7 @@ export function tokenize(text: string): string[] {
     .split(/\s+/)
     .filter(Boolean)
     .map((w) => stripParticle(w))
-    .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
+    .filter((w) => w.length >= 2 && hasKorean(w) && !STOPWORDS.has(w));
 }
 
 /** 테스트/디버그용 export */

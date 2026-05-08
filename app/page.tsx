@@ -10,7 +10,9 @@ import {
   Clock,
   Hash,
   AlertTriangle,
+  Download,
 } from "lucide-react";
+import { statsToMarkdown, downloadMarkdown } from "@/lib/export/markdown";
 import { parseKakaoCSV } from "@/lib/parser";
 import { computeAllStats } from "@/lib/stats";
 import { streamAnalysis } from "@/lib/ai";
@@ -395,7 +397,21 @@ function Results({
         onOpenKeyVault={onOpenKeyVault}
       />
 
-      {/* 키 보관함 (Phase 4 placeholder) */}
+      {/* MD 내보내기 */}
+      <div className="flex justify-end">
+        <button
+          onClick={() => {
+            const md = statsToMarkdown(stats, aiReport ?? undefined);
+            downloadMarkdown(md);
+          }}
+          className="inline-flex items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
+        >
+          <Download className="size-4" aria-hidden />
+          마크다운으로 내보내기
+        </button>
+      </div>
+
+      {/* 키 보관함 */}
       <ApiKeyVault onKeyChange={onApiKeyChange} />
     </div>
   );

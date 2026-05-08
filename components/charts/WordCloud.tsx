@@ -56,25 +56,23 @@ export function WordCloud({ words, topN = 30, className }: WordCloudProps) {
                   분석할 단어가 부족해요
                 </p>
               ) : (
-                <ul className="flex flex-wrap items-center gap-2">
+                <ul className="flex flex-wrap gap-2">
                   {items.map((item) => {
                     const ratio = max === 0 ? 0 : item.count / max;
-                    // 글자 크기 12~20px
-                    const fontSize = 12 + Math.round(ratio * 8);
-                    const intensity = 0.4 + ratio * 0.6;
+                    const intensity = 0.35 + ratio * 0.65;
                     return (
-                      <li key={item.word}>
+                      <li key={item.word} className="flex-shrink-0">
                         <span
-                          className="inline-flex items-center gap-1 rounded-full border bg-card px-2.5 py-1 leading-none"
+                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm leading-tight"
                           style={{
-                            fontSize,
-                            color: `oklch(0.35 0.1 230 / ${intensity})`,
-                            borderColor: `oklch(0.55 0.15 230 / ${0.3 + ratio * 0.5})`,
-                            backgroundColor: `oklch(0.95 0.03 230 / ${0.4 + ratio * 0.4})`,
+                            color: `oklch(0.35 0.12 230 / ${intensity})`,
+                            borderColor: `oklch(0.6 0.15 230 / ${0.2 + ratio * 0.5})`,
+                            backgroundColor: `oklch(0.96 0.03 230 / ${0.3 + ratio * 0.5})`,
+                            fontWeight: ratio > 0.6 ? 600 : 400,
                           }}
                         >
                           {item.word}
-                          <span className="text-[10px] text-muted-foreground tabular-nums">
+                          <span className="text-[10px] opacity-60 tabular-nums">
                             {item.count}
                           </span>
                         </span>

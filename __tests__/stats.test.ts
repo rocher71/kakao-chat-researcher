@@ -194,7 +194,7 @@ describe('computeWords', () => {
 
   it('does not include media or system in word counting', () => {
     const msgs: KakaoMessage[] = [
-      mk({ ts: ts(2024, 3, 15, 14, 0), user: 'A', text: 'hello world' }),
+      mk({ ts: ts(2024, 3, 15, 14, 0), user: 'A', text: '오늘 회의 있어요' }),
       mk({
         ts: ts(2024, 3, 15, 14, 1),
         user: 'A',
@@ -203,6 +203,8 @@ describe('computeWords', () => {
       }),
     ];
     const out = computeWords(msgs);
+    // 미디어 메시지의 '사진' 텍스트는 단어 카운트에서 제외
+    expect(out.length).toBeGreaterThan(0);
     expect(out[0].topWords.find((w) => w.word === '사진')).toBeUndefined();
   });
 
